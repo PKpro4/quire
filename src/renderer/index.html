@@ -1,0 +1,193 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Quire</title>
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #1e1a17; overflow: hidden; }
+      #book { position: fixed; inset: 0; width: 100vw; height: 100vh; touch-action: none; display: block; }
+      #message {
+        position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none;
+        color: #cfc6b8; font: 18px/1.5 Alegreya, Lora, serif; white-space: pre-line; text-align: center;
+      }
+      #message[hidden] { display: none; }
+      #fps {
+        position: fixed; top: 8px; left: 8px; padding: 6px 10px; border-radius: 6px;
+        background: rgb(0 0 0 / 0.6); color: #9f9; font: 12px/1.4 monospace; white-space: pre; pointer-events: none;
+      }
+      #fps[hidden] { display: none; }
+      [hidden] { display: none !important; }
+      #gear {
+        position: fixed; right: 12px; bottom: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%;
+        background: transparent; color: #cfc6b8; opacity: 0.3; cursor: pointer; padding: 0;
+        transition: opacity 0.2s;
+      }
+      #gear:hover, #gear:focus-visible, #type-button:hover, #type-button:focus-visible { opacity: 0.85; }
+      #type-button {
+        position: fixed; right: 50px; bottom: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%;
+        background: transparent; color: #cfc6b8; opacity: 0.3; cursor: pointer; padding: 0;
+        font: 19px/34px Alegreya, Lora, serif; transition: opacity 0.2s;
+      }
+      #type-panel {
+        position: fixed; right: 12px; bottom: 54px; width: 250px; padding: 14px 16px; border-radius: 10px;
+        background: rgb(32 27 23 / 0.94); color: #e4dccf; font: 14px/1.4 Alegreya, Lora, serif;
+        box-shadow: 0 8px 30px rgb(0 0 0 / 0.45);
+      }
+      #type-panel h3 { margin: 0 0 6px; font-size: 12px; font-weight: normal; letter-spacing: 0.08em; text-transform: uppercase; color: #a89d8d; }
+      #type-panel .fonts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 12px; }
+      #type-panel .fonts button, #type-panel .reset {
+        padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit;
+        font-size: 15px; text-align: left; cursor: pointer;
+      }
+      #type-panel .fonts button:not([style]) { font-family: inherit; font-style: italic; }
+      #type-panel .fonts button.on { border-color: #8a7d6b; background: rgb(255 255 255 / 0.05); }
+      #type-panel .slider { display: grid; grid-template-columns: 62px 1fr 44px; align-items: center; gap: 6px; margin: 4px 0; }
+      #type-panel .slider input { width: 100%; accent-color: #b89a72; }
+      #type-panel output { font-size: 12px; color: #a89d8d; text-align: right; }
+      #type-panel .reset { margin-top: 6px; font: inherit; color: #a89d8d; }
+      #gear svg { width: 22px; height: 22px; }
+      #settings {
+        position: fixed; right: 12px; bottom: 54px; width: 230px; padding: 14px 16px; border-radius: 10px;
+        background: rgb(32 27 23 / 0.94); color: #e4dccf; font: 14px/1.4 Alegreya, Lora, serif;
+        box-shadow: 0 8px 30px rgb(0 0 0 / 0.45); max-height: calc(100vh - 80px); overflow-y: auto;
+      }
+      #settings input[type='range'] { width: 100%; accent-color: #b89a6a; margin: 4px 0 8px; }
+      #settings h3 { margin: 0 0 6px; font-size: 12px; font-weight: normal; letter-spacing: 0.08em; text-transform: uppercase; color: #a89d8d; }
+      #settings .papers { display: grid; gap: 4px; margin-bottom: 14px; }
+      #settings .papers button {
+        display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid transparent; border-radius: 6px;
+        background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+      }
+      #settings .papers button.on { border-color: #8a7d6b; background: rgb(255 255 255 / 0.05); }
+      #settings .swatch { width: 22px; height: 28px; border-radius: 2px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
+      #settings label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+      #settings .link { border: 0; background: none; color: inherit; font: inherit; padding: 2px 0; cursor: pointer; text-decoration: underline dotted; }
+      #settings .hint { margin-top: 4px; font-size: 12px; color: #a89d8d; }
+      #lamp {
+        position: fixed; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; touch-action: none;
+        cursor: grab; opacity: 0.4; transition: opacity 0.25s; --glow: #ffd9a0;
+        background: radial-gradient(circle, #fff 0 18%, var(--glow) 30%, color-mix(in srgb, var(--glow) 35%, transparent) 55%, transparent 72%);
+      }
+      #lamp:hover, #lamp.held { opacity: 1; }
+      #lamp.held { cursor: grabbing; }
+      #settings .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 14px; }
+      #settings .modes button {
+        padding: 6px 8px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit;
+        font: inherit; text-align: left; cursor: pointer;
+      }
+      #settings .modes button.on { border-color: #8a7d6b; background: rgb(255 255 255 / 0.05); }
+      #overlay { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      #sel-menu {
+        position: fixed; display: flex; align-items: center; gap: 2px; padding: 4px 6px; border-radius: 9px;
+        background: rgb(32 27 23 / 0.95); color: #e4dccf; font: 14px/1 Alegreya, Lora, serif;
+        box-shadow: 0 6px 22px rgb(0 0 0 / 0.45); user-select: none;
+      }
+      #sel-menu button {
+        border: 0; background: none; color: inherit; font: inherit; padding: 7px 9px; border-radius: 6px; cursor: pointer;
+      }
+      #sel-menu button:hover { background: rgb(255 255 255 / 0.08); }
+      #sel-menu .dot { width: 22px; height: 22px; padding: 0; margin: 0 2px; border-radius: 50%; border: 2px solid transparent; }
+      #sel-menu .dot.on { border-color: #e4dccf; }
+      #sel-menu .sep { width: 1px; height: 20px; background: rgb(255 255 255 / 0.15); margin: 0 4px; }
+      #card {
+        position: fixed; width: min(340px, 80vw); max-height: 60vh; overflow: auto; padding: 18px 20px 16px;
+        color: #2a2219; font: 16px/1.45 Alegreya, Lora, serif; border-radius: 1px;
+        background: linear-gradient(#f8f1dc, #f1e7c8);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 10px 30px rgb(0 0 0 / 0.45);
+        transform: rotate(-0.6deg); transition: transform 0.18s ease-out, opacity 0.18s;
+      }
+      #card.enter { transform: translateY(14px) rotate(-1.5deg); opacity: 0; }
+      #card .label { font-variant-caps: small-caps; letter-spacing: 0.06em; color: #7a6450; margin-bottom: 6px; }
+      #card .pos { font-style: italic; color: #7a6450; margin-top: 8px; }
+      #card ol { margin: 2px 0 0; padding-left: 22px; }
+      #card li { margin: 2px 0; }
+      #card .syn { color: #7a6450; font-size: 14px; }
+      #card p { margin: 0 0 8px; }
+      #card textarea {
+        display: block; width: 100%; min-height: 120px; box-sizing: border-box; resize: vertical; border: 0; outline: 0;
+        background: repeating-linear-gradient(transparent 0 23px, rgb(70 90 150 / 0.18) 23px 24px);
+        color: #1d2742; font: italic 17px/24px Alegreya, Lora, serif; padding: 0;
+      }
+      #card .actions { display: flex; justify-content: space-between; margin-top: 10px; }
+      #card .actions button { border: 0; background: none; color: #7a6450; font: inherit; cursor: pointer; padding: 2px 0; }
+      #card .actions button:hover { color: #2a2219; }
+      #shelf { position: fixed; inset: 0; width: 100vw; height: 100vh; touch-action: none; display: block; background: #120d0a; }
+      #shelf-button {
+        position: fixed; right: 88px; bottom: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%;
+        background: transparent; color: #cfc6b8; opacity: 0.3; cursor: pointer; padding: 0; transition: opacity 0.2s;
+      }
+      #shelf-button:hover, #shelf-button:focus-visible { opacity: 0.85; }
+      body.on-shelf #type-button, body.on-shelf #overlay { display: none; }
+      body.on-shelf #shelf-button { right: 50px; }
+      #shelf-card {
+        position: fixed; width: min(280px, 70vw); padding: 16px 20px 14px; color: #2a2219;
+        font: 16px/1.4 Alegreya, Lora, serif; border-radius: 1px; background: linear-gradient(#f8f1dc, #f1e7c8);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 10px 30px rgb(0 0 0 / 0.45); transform: rotate(0.5deg);
+      }
+      #shelf-card .title { font-size: 20px; line-height: 1.2; }
+      #shelf-card .author { font-style: italic; color: #5c4d40; margin-top: 4px; }
+      #shelf-card .progress { font-variant-caps: small-caps; letter-spacing: 0.05em; color: #7a6450; margin-top: 10px; }
+      #shelf-card .read {
+        margin-top: 12px; border: 1px solid #b8a68a; background: rgb(255 255 255 / 0.4); color: #2a2219;
+        font: inherit; padding: 4px 16px; border-radius: 3px; cursor: pointer;
+      }
+      #shelf-card .read:hover { background: rgb(255 255 255 / 0.75); }
+      #shelf-empty {
+        position: fixed; left: 50%; top: 40%; transform: translateX(-50%); max-width: 80vw; pointer-events: none;
+        color: #d8c9b0; font: italic 19px/1.5 Alegreya, Lora, serif; text-align: center; text-shadow: 0 1px 3px #000;
+      }
+      #preview {
+        position: fixed; pointer-events: none; background: #fff; border-radius: 2px;
+        box-shadow: 0 10px 34px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+      }
+      #preview canvas { width: 100%; height: 100%; display: block; }
+      #preview .label {
+        position: absolute; left: 50%; bottom: -30px; transform: translateX(-50%); padding: 2px 10px; border-radius: 10px;
+        background: rgb(0 0 0 / 0.6); color: #eee; font: 13px/1.5 Alegreya, Lora, serif; white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="book"></canvas>
+    <canvas id="overlay"></canvas>
+    <canvas id="shelf" hidden></canvas>
+    <div id="shelf-card" hidden></div>
+    <div id="shelf-empty" hidden></div>
+    <div id="sel-menu" hidden></div>
+    <div id="card" hidden></div>
+    <div id="message" hidden></div>
+    <div id="preview" hidden><canvas></canvas><div class="label"></div></div>
+    <div id="lamp" title="Lamp: drag to move the light"></div>
+    <button id="gear" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>
+    </button>
+    <button id="shelf-button" title="Bookshelf (Esc)" aria-label="Bookshelf">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4.5v15M8 4.5v15M4 4.5h4M4 19.5h4M11 6v13.5M14.5 6v13.5M11 6h3.5M16.4 7.2l3.4-.9 3.4 12.6-3.4.9z" transform="translate(-1.2 0)"/><path d="M2 20.5h20"/></svg>
+    </button>
+    <button id="type-button" title="Typography" aria-label="Typography">Aa</button>
+    <div id="type-panel" hidden>
+      <h3>Typeface</h3>
+      <div class="fonts"></div>
+      <h3>Page</h3>
+    </div>
+    <div id="settings" hidden>
+      <h3>Light</h3>
+      <div class="modes"></div>
+      <h3>Sound</h3>
+      <label><input type="checkbox" id="page-sounds" /> Paper sounds</label>
+      <input type="range" id="page-volume" min="0" max="1" step="0.05" aria-label="Paper sound volume" />
+      <div class="modes ambience"></div>
+      <input type="range" id="amb-volume" min="0" max="1" step="0.05" aria-label="Ambience volume" />
+      <h3>Paper</h3>
+      <div class="papers"></div>
+      <h3>Notes</h3>
+      <button id="export-notes" class="link">Export highlights and notes…</button>
+      <div class="hint" id="export-result"></div>
+      <h3 style="margin-top: 14px">Wear</h3>
+      <label><input type="checkbox" id="wear" /> Show wear</label>
+      <div class="hint">The spine creases where you read most; often-turned pages darken at the edges.</div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

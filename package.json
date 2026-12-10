@@ -1,0 +1,123 @@
+{
+  "name": "quire",
+  "desktopName": "quire.desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An ebook reader that feels like a real book",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "read": "electron .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "selftest": "electron-vite build && electron . --selftest=out/selftest testbooks/alice.epub testbooks/thinkpython.pdf",
+    "poses": "electron-vite build && electron . --selftest=out/poses --poses testbooks/alice.epub",
+    "bench": "electron-vite build && python3 scripts/make-shelf-books.py 200 >/dev/null && electron . --bench --library=out/shelfbooks testbooks/alice.epub",
+    "shelfshots": "electron-vite build && python3 scripts/make-shelf-books.py 200 >/dev/null && electron . --selftest=out/shelf --shelf --library=out/shelfbooks testbooks/alice.epub",
+    "typeshots": "electron-vite build && electron . --selftest=out/type --typeshots testbooks/alice.epub",
+    "dist": "electron-vite build && electron-builder",
+    "dist:linux": "electron-vite build && electron-builder --linux AppImage"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "electron": "45.1.0",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "pdfjs-dist": "6.4.299",
+    "typescript": "6.0.3",
+    "vite": "8.3.5"
+  },
+  "dependencies": {
+    "hyphenopoly": "^6.1.0",
+    "wordnet-db": "^3.1.14"
+  },
+  "build": {
+    "appId": "app.quire.reader",
+    "productName": "Quire",
+    "copyright": "MIT licensed",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "out/**",
+      "build/icon.png",
+      "package.json",
+      "!out/{selftest,poses,shelf,shelfbooks,type,type-pride}/**"
+    ],
+    "fileAssociations": [
+      {
+        "ext": "epub",
+        "mimeType": "application/epub+zip",
+        "name": "EPUB book",
+        "role": "Viewer"
+      },
+      {
+        "ext": "mobi",
+        "mimeType": "application/x-mobipocket-ebook",
+        "name": "Mobipocket book",
+        "role": "Viewer"
+      },
+      {
+        "ext": "azw3",
+        "mimeType": "application/vnd.amazon.mobi8-ebook",
+        "name": "Kindle book",
+        "role": "Viewer"
+      },
+      {
+        "ext": "fb2",
+        "mimeType": "application/x-fictionbook+xml",
+        "name": "FictionBook",
+        "role": "Viewer"
+      },
+      {
+        "ext": "cbz",
+        "mimeType": "application/vnd.comicbook+zip",
+        "name": "Comic book",
+        "role": "Viewer"
+      },
+      {
+        "ext": "pdf",
+        "mimeType": "application/pdf",
+        "name": "PDF document",
+        "role": "Viewer"
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office",
+      "icon": "build/icon.png",
+      "desktop": {
+        "entry": {
+          "Name": "Quire",
+          "GenericName": "Ebook Reader",
+          "Comment": "Read EPUB and PDF books like a real book",
+          "Keywords": "ebook;epub;pdf;book;reader;mobi;",
+          "StartupWMClass": "quire"
+        }
+      }
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.books",
+      "icon": "build/icon.png"
+    },
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "publish": null
+  }
+}

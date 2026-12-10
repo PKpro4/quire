@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Quire typesetter</title>
+    <link rel="stylesheet" href="./fonts/fonts.css" />
+    <style>
+      html, body { margin: 0; background: #fff; overflow: hidden; }
+      #viewport { position: absolute; left: 0; top: 0; overflow: hidden; transform-origin: 0 0; background: #fff; }
+      #marker { position: absolute; left: 0; width: 8px; height: 1px; }
+      #header, #folio { position: absolute; z-index: 3; line-height: 1; color: #5c4d40; pointer-events: none;
+                        font-variant-numeric: oldstyle-nums; white-space: nowrap; }
+      #header { text-align: center; font-variant-caps: small-caps; letter-spacing: 0.08em;
+                overflow: hidden; text-overflow: ellipsis; padding: 0 3em; }
+      /* highlights lie under the (transparent) page, the pen's ink over it */
+      #under, #over { position: absolute; left: 0; top: 0; pointer-events: none; }
+      #under { z-index: 0; }
+      #viewport iframe { z-index: 1; }
+      #over { z-index: 2; }
+      #under .hl { position: absolute; border-radius: 2px 3px 2px 3px; }
+      #over svg { position: absolute; left: 0; top: 0; overflow: visible; }
+      #viewport iframe { position: absolute; left: 0; top: 0; border: 0; visibility: hidden; }
+    </style>
+  </head>
+  <body>
+    <div id="viewport"><div id="under"></div><div id="over"></div><div id="header" hidden></div><div id="folio" hidden></div></div>
+    <div id="marker"></div>
+    <script type="module" src="./typesetter/typesetter.ts"></script>
+  </body>
+</html>

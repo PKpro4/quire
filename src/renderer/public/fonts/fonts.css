@@ -1,0 +1,14 @@
+/* The typefaces Quire offers, bundled so books look the same on any machine.
+   All under the SIL Open Font License 1.1 (see the OFL-*.txt files here). */
+@font-face { font-family: 'Alegreya'; src: url('Alegreya.ttf'); font-weight: 400 900; font-style: normal; }
+@font-face { font-family: 'Alegreya'; src: url('Alegreya-Italic.ttf'); font-weight: 400 900; font-style: italic; }
+@font-face { font-family: 'Lora'; src: url('Lora.ttf'); font-weight: 400 700; font-style: normal; }
+@font-face { font-family: 'Lora'; src: url('Lora-Italic.ttf'); font-weight: 400 700; font-style: italic; }
+@font-face { font-family: 'Libre Baskerville'; src: url('LibreBaskerville.ttf'); font-weight: 400 700; font-style: normal; }
+@font-face { font-family: 'Libre Baskerville'; src: url('LibreBaskerville-Italic.ttf'); font-weight: 400 700; font-style: italic; }
+@font-face { font-family: 'Source Serif 4'; src: url('SourceSerif4.ttf'); font-weight: 200 900; font-style: normal; }
+@font-face { font-family: 'Source Serif 4'; src: url('SourceSerif4-Italic.ttf'); font-weight: 200 900; font-style: italic; }
+@font-face { font-family: 'Noto Serif'; src: url('NotoSerif-Regular.ttf'); font-weight: 400; font-style: normal; }
+@font-face { font-family: 'Noto Serif'; src: url('NotoSerif-Italic.ttf'); font-weight: 400; font-style: italic; }
+@font-face { font-family: 'Noto Serif'; src: url('NotoSerif-Bold.ttf'); font-weight: 700; font-style: normal; }
+@font-face { font-family: 'Noto Serif'; src: url('NotoSerif-BoldItalic.ttf'); font-weight: 700; font-style: italic; }
